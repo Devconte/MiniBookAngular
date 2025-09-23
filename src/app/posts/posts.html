@@ -1,1 +1,119 @@
-<p>posts works!</p>
+<div class="posts-container">
+  <header class="header">
+    <div class="header-left">
+      <h1>📝 Mini Blog</h1>
+      <span class="welcome">Bonjour {{ currentUserName }} !</span>
+    </div>
+    <div class="header-right">
+      <button class="btn btn-primary" (click)="toggleForm()">
+        {{ showForm ? 'Annuler' : 'Nouveau Post' }}
+      </button>
+      <button class="btn btn-warning" (click)="testConnection()">🔧 Test API</button>
+      <button class="btn btn-secondary" (click)="logout()">🚪 Déconnexion</button>
+    </div>
+  </header>
+
+  <!-- Formulaire d'ajout de post -->
+  <div class="form-container" [class.show]="showForm">
+    <form [formGroup]="postForm" (ngSubmit)="onSubmit()" class="post-form">
+      <h2>Créer un nouveau post</h2>
+
+      <div class="form-group">
+        <label for="title">Titre *</label>
+        <input
+          type="text"
+          id="title"
+          formControlName="title"
+          placeholder="Entrez le titre du post"
+          [class.error]="postForm.get('title')?.invalid && postForm.get('title')?.touched"
+        />
+        <div
+          class="error-message"
+          *ngIf="postForm.get('title')?.invalid && postForm.get('title')?.touched"
+        >
+          <span *ngIf="postForm.get('title')?.errors?.['required']">Le titre est requis</span>
+          <span *ngIf="postForm.get('title')?.errors?.['minlength']"
+            >Le titre doit contenir au moins 3 caractères</span
+          >
+        </div>
+      </div>
+
+      <!-- Champ userId caché pour l'instant -->
+      <input type="hidden" formControlName="userId" />
+
+      <div class="form-group">
+        <label for="content">Contenu *</label>
+        <textarea
+          id="content"
+          formControlName="content"
+          placeholder="Écrivez votre post..."
+          rows="6"
+          [class.error]="postForm.get('content')?.invalid && postForm.get('content')?.touched"
+        ></textarea>
+        <div
+          class="error-message"
+          *ngIf="postForm.get('content')?.invalid && postForm.get('content')?.touched"
+        >
+          <span *ngIf="postForm.get('content')?.errors?.['required']">Le contenu est requis</span>
+          <span *ngIf="postForm.get('content')?.errors?.['minlength']"
+            >Le contenu doit contenir au moins 10 caractères</span
+          >
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" (click)="toggleForm()">Annuler</button>
+        <button type="submit" class="btn btn-primary" [disabled]="postForm.invalid || isLoading">
+          {{ isLoading ? 'Publication...' : 'Publier' }}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Message d'erreur global -->
+  <div class="error-banner" *ngIf="error">
+    <p>⚠️ {{ error }}</p>
+    <button (click)="error = null" class="close-btn">&times;</button>
+  </div>
+
+  <!-- Indicateur de chargement -->
+  <div class="loading" *ngIf="isLoading && !showForm">
+    <div class="spinner"></div>
+    <p>Chargement des posts...</p>
+  </div>
+
+  <!-- Liste des posts -->
+  <div class="posts-list" *ngIf="!isLoading">
+    <div class="posts-header">
+      <h2>Posts récents ({{ posts.length }})</h2>
+    </div>
+
+    <div class="no-posts" *ngIf="posts.length === 0">
+      <p>📭 Aucun post disponible</p>
+      <p>Soyez le premier à publier un post !</p>
+    </div>
+
+    <article class="post-card" *ngFor="let post of posts; trackBy: trackByPostId">
+      <header class="post-header">
+        <h3>{{ post.title }}</h3>
+        <div class="post-meta">
+          <span class="author"
+            >👤
+            {{ post.user?.username || post.user?.firstName || 'Utilisateur #' + post.userId }}</span
+          >
+          <span class="date">📅 {{ formatDate(post.createdAt) }}</span>
+        </div>
+      </header>
+
+      <div class="post-content">
+        <p>{{ post.content }}</p>
+      </div>
+
+      <footer class="post-footer" *ngIf="post.id && canDelete(post)">
+        <button class="btn btn-danger btn-small" (click)="deletePost(post.id!)">
+          🗑️ Supprimer
+        </button>
+      </footer>
+    </article>
+  </div>
+</div>

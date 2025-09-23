@@ -1,0 +1,86 @@
+<div class="login-container">
+  <div class="login-card">
+    <header class="login-header">
+      <h1>🔐 Connexion</h1>
+      <p>Connectez-vous à votre compte MiniBook</p>
+    </header>
+
+    <!-- Message d'erreur -->
+    <div class="error-banner" *ngIf="error">
+      <p>⚠️ {{ error }}</p>
+      <button (click)="error = null" class="close-btn">&times;</button>
+    </div>
+
+    <!-- Formulaire de connexion -->
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+      <div class="form-group">
+        <label for="email">Email *</label>
+        <input
+          type="email"
+          id="email"
+          formControlName="email"
+          placeholder="votre@email.com"
+          [class.error]="loginForm.get('email')?.invalid && loginForm.get('email')?.touched"
+        />
+        <div
+          class="error-message"
+          *ngIf="loginForm.get('email')?.invalid && loginForm.get('email')?.touched"
+        >
+          <span *ngIf="loginForm.get('email')?.errors?.['required']">L'email est requis</span>
+          <span *ngIf="loginForm.get('email')?.errors?.['email']">Format d'email invalide</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Mot de passe *</label>
+        <input
+          type="password"
+          id="password"
+          formControlName="password"
+          placeholder="Votre mot de passe"
+          [class.error]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched"
+        />
+        <div
+          class="error-message"
+          *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched"
+        >
+          <span *ngIf="loginForm.get('password')?.errors?.['required']"
+            >Le mot de passe est requis</span
+          >
+          <span *ngIf="loginForm.get('password')?.errors?.['minlength']">
+            Le mot de passe doit contenir au moins 6 caractères
+          </span>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="loginForm.invalid || isLoading">
+          {{ isLoading ? 'Connexion...' : 'Se connecter' }}
+        </button>
+      </div>
+    </form>
+
+    <!-- Aide pour les tests -->
+    <div class="test-help">
+      <p>🧪 <strong>Pour tester :</strong></p>
+      <div class="test-buttons">
+        <button type="button" class="btn btn-secondary btn-small" (click)="loginAsDemo()">
+          👤 Utilisateur Demo
+        </button>
+        <button type="button" class="btn btn-secondary btn-small" (click)="loginAsAdmin()">
+          👨‍💼 Admin
+        </button>
+      </div>
+      <p class="help-text">
+        <strong>Demo:</strong> demo@example.com / demo123<br />
+        <strong>Admin:</strong> admin@minibook.com / admin123
+      </p>
+    </div>
+
+    <!-- Indicateur de chargement -->
+    <div class="loading" *ngIf="isLoading">
+      <div class="spinner"></div>
+      <p>Connexion en cours...</p>
+    </div>
+  </div>
+</div>

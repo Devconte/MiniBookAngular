@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Test Login Backend</title>
+  </head>
+  <body>
+    <h1>Test de connexion Backend</h1>
+    <button onclick="testLogin()">Tester connexion Demo</button>
+    <div id="result"></div>
+
+    <script>
+      async function testLogin() {
+        try {
+          const formData = new FormData();
+          formData.append('email', 'demo@example.com');
+          formData.append('password', 'demo123');
+
+          const response = await fetch('http://localhost:5179/Account/Login', {
+            method: 'POST',
+            body: formData,
+            credentials: 'include',
+            mode: 'cors',
+          });
+
+          document.getElementById('result').innerHTML = `Status: ${response.status}<br>
+                     Redirected: ${response.redirected}<br>
+                     URL: ${response.url}`;
+
+          // Test API après login
+          if (response.ok || response.status === 302) {
+            setTimeout(testAPI, 1000);
+          }
+        } catch (error) {
+          document.getElementById('result').innerHTML = 'Erreur: ' + error.message;
+        }
+      }
+
+      async function testAPI() {
+        try {
+          const apiResponse = await fetch('http://localhost:5179/api/posts', {
+            credentials: 'include',
+            mode: 'cors',
+          });
+
+          document.getElementById(
+            'result'
+          ).innerHTML += `<br><br>API Status: ${apiResponse.status}`;
+
+          if (apiResponse.ok) {
+            const posts = await apiResponse.json();
+            document.getElementById('result').innerHTML += `<br>Posts trouvés: ${posts.length}`;
+          }
+        } catch (error) {
+          document.getElementById('result').innerHTML += `<br>Erreur API: ${error.message}`;
+        }
+      }
+    </script>
+  </body>
+</html>
